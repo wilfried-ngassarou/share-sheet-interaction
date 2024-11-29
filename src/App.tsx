@@ -1,7 +1,9 @@
 import { AnimatePresence, motion } from "framer-motion"
-import { useState } from "react"
+import { MouseEvent, useState } from "react"
 import { ShareSvg } from "./components/share-svg"
 import { CheckSvg } from "./components/check-svg"
+import { UserItem } from "./components/user-item"
+import { Credits } from "./components/credits"
 
 function App() {
   const users = [
@@ -24,11 +26,22 @@ function App() {
   const [activeIndex, setActiveIndex] = useState<null | number>(null)
   const [selectedUser, setSelectedUser] = useState<null | { fullname: string, image: string }>(null)
 
-
   const circumference = 18 * 2 * Math.PI ;
+
+  const handleSelectUser = (e:MouseEvent<HTMLElement>) => {
+    const target = e.target as HTMLElement ;
+    const user = target.closest('div[data-user]') as HTMLElement | null ;
+
+    if(!user) return 
+    const item = JSON.parse(user.dataset.user!) ;
+
+    setSelectedUser(item)
+    setState('sending')
+  }
 
   return (
     <section className="w-full h-dvh flex items-center justify-center">
+      {/* button container  */}
       <div className="bg-black w-14 h-14 relative overflow-hidden flex justify-center items-center rounded-2xl">
         <AnimatePresence mode="popLayout" initial={false}>
           {
@@ -103,55 +116,49 @@ function App() {
           }
         </AnimatePresence>
       </div>
+
+      {/* Contains all users */}
       <AnimatePresence>
         {
           state == 'selection' && (
-            <motion.section 
-              initial={{ scale: 0, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
-              transition={{ duration: 0.5, type: 'spring', bounce: 0.3 }}
-              className="bg-gray-200 w-72 py-4 rounded-xl absolute"
-            >
-              {
-                activeIndex != null && (
-                  <motion.div
-                    animate={{ y: activeIndex ? activeIndex * 64 : 0 }}
-                    transition={{ duration: .3, type: 'spring', bounce: 0 }}
-                    className="absolute -left-5 top-4 h-16 w-80 bg-white shadow-md rounded-2xl" 
-                  />
-                )
-              }
-              {
-                users.map((item, index) => (
-                  <div
-                    key={index}
-                    className="h-16 flex items-center relative" 
-                  >
-                    <div
-                      onClick={() => {
-                        setSelectedUser(item)
-                        setState('sending')
-                      }}
-                      onMouseEnter={() => setActiveIndex(index)}
-                      onMouseLeave={() => setActiveIndex(null)} 
-                      className="h-full w-full mx-4 flex items-center cursor-default gap-2 duration-300 ease-in-out hover:-translate-x-6"
-                    >
-                      <div className="h-12 w-12 overflow-hidden rounded-full bg-gray-500">
-                        <img 
-                          src={item.image} 
-                          className="w-full h-full object-cover"
-                          alt="" 
-                        />
-                      </div>
-                      <div>{item.fullname}</div>
-                    </div>
-                  </div>
-                ))
-              }
-            </motion.section>
+            <>
+              {/* overlay  */}
+              <div className="absolute inset-0" onClick={() => setState('idle')} />
+              <motion.section 
+                onClick={handleSelectUser}
+                initial={{ scale: 0, opacity: 0 }}
+                animate={{ scale: 1, opacity: 1 }}
+                exit={{ scale: 0, opacity: 0, transition: { duration: .15, type: 'tween', ease: 'easeOut' } }}
+                transition={{ duration: 0.5, type: 'spring', bounce: 0.3 }}
+                className="bg-gray-200 w-72 py-4 rounded-xl absolute"
+              >
+                {
+                  activeIndex != null && (
+                    <motion.div
+                      initial={{ y: activeIndex }}
+                      animate={{ y: activeIndex ? activeIndex * 64 : 0 }}
+                      transition={{ duration: .3, type: 'spring', bounce: 0 }}
+                      className="absolute -left-5 top-4 h-16 w-80 bg-white shadow-md rounded-2xl" 
+                    />
+                  )
+                }
+                {
+                  users.map((item, index) => (
+                    <UserItem
+                      key={index}
+                      index={index}
+                      setActiveIndex={setActiveIndex}
+                      user={item} 
+                    />
+                  ))
+                }
+              </motion.section>
+            </>
           )
         }
       </AnimatePresence>
+
+      <Credits />
     </section>
   )
 }
