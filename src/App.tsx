@@ -18,7 +18,11 @@ function App() {
     {
       fullname: 'Honoré Laka',
       image: '/honore.webp',
-    }
+    },
+    {
+      fullname: 'Wilfried Divan',
+      image: '/wilfried2.webp',
+    },
   ]
   
   const [state, setState] = useState<'idle' | 'selection' | 'sending' | 'sent'>('idle')
